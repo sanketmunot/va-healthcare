@@ -640,6 +640,18 @@
 
                     <div class="luxury-product__dynamic-checkout">
                       {{ form | payment_button }}
+                      {% assign payment_logo_blocks = section.blocks | where: 'type', 'payment_logo' %}
+                      {% if payment_logo_blocks.size > 0 %}
+                        <div class="luxury-product__payment-logos" role="group" aria-label="Accepted payment methods">
+                          {% for block in payment_logo_blocks %}
+                            {% if block.settings.logo != blank %}
+                              <span class="luxury-product__payment-logo" {{ block.shopify_attributes }}>
+                                {{ block.settings.logo | image_url: width: 80 | image_tag: loading: 'lazy', alt: block.settings.logo.alt }}
+                              </span>
+                            {% endif %}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
                     </div>
 
                   {% endif %}
@@ -853,13 +865,12 @@
                ACCORDIONS
           ================================================== -->
 
-          {% if section.blocks.size > 0 %}
+          {% assign product_tab_blocks = section.blocks | where: 'type', 'tab' %}
+          {% if product_tab_blocks.size > 0 %}
 
             <div class="luxury-product__accordions">
 
-              {% for block in section.blocks %}
-
-                {% if block.type == 'tab' %}
+              {% for block in product_tab_blocks %}
 
                 <details
                   class="luxury-product__accordion"
@@ -886,8 +897,6 @@
                   </div>
 
                 </details>
-
-                {% endif %}
 
               {% endfor %}
 
@@ -2535,6 +2544,7 @@ font-style: var(--font-body--style);
 .luxury-product__dynamic-checkout {
 
   margin-top: 9px;
+  position: relative;
 }
 .luxury-product__dynamic-checkout .shopify-payment-button__button {
   display: flex;
@@ -2551,6 +2561,39 @@ font-style: var(--font-body--style);
 
 .luxury-product__dynamic-checkout iframe {
   border-radius: 8px !important;
+}
+
+.luxury-product__payment-logos {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 40%;
+  overflow: hidden;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.luxury-product__payment-logo {
+  display: block;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+}
+
+.luxury-product__payment-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 
@@ -7028,6 +7071,19 @@ if (matchedDeposit) {
   ],
 
   "blocks": [
+
+    {
+      "type": "payment_logo",
+      "name": "Buy now payment logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Payment logo",
+          "info": "Displayed beside the Buy Now button. Add one block for each logo."
+        }
+      ]
+    },
 
     {
       "type": "tab",
